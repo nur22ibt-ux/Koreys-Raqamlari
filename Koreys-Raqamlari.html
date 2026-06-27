@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feruz 씨 | Koreys tili</title>
+    <style>
+        /* CSS Variables for Light/Dark Mode */
+        :root {
+            --bg-color: #f1f3f4;
+            --panel-bg: #e2e8f0;
+            --text-color: #1a202c;
+            --main-green: #2d6a4f;
+            --main-grey: #6c757d;
+            --button-hover: #1b4332;
+            --button-text: #ffffff;
+            --border: #cbd5e1;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1b2623;
+            --panel-bg: #2b3a35;
+            --text-color: #e2e8f0;
+            --main-green: #40916c;
+            --main-grey: #495057;
+            --button-hover: #52b788;
+            --button-text: #ffffff;
+            --border: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            height: 100svh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header & Controls --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: var(--panel-bg);
+            border-bottom: 2px solid var(--border);
+            height: 65px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls button {
+            background-color: var(--main-grey);
+            color: var(--button-text);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .controls button.active-lang {
+            background-color: var(--main-green);
+        }
+
+        .controls button:hover {
+            background-color: var(--button-hover);
+        }
+
+        /* --- Main Layout Grid --- */
+        main {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            height: calc(100vh - 175px);
+            height: calc(100svh - 175px);
+        }
+
+        .section {
+            flex: 1;
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section h2 {
+            color: var(--main-green);
+            margin-bottom: 20px;
+        }
+
+        /* --- UI Elements --- */
+        .display-container {
+            position: relative;
+            margin: 20px 0;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .display-box {
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Countdown Indicator Style */
+        .countdown-overlay {
+            position: absolute;
+            right: -60px;
+            background: var(--main-green);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            visibility: hidden;
+        }
+
+        .countdown-overlay.active {
+            visibility: visible;
+        }
+
+        .answer-box {
+            font-size: 1.8rem;
+            color: var(--main-green);
+            min-height: 50px;
+            margin-bottom: 20px;
+            opacity: 0;
+        }
+
+        .answer-box.visible {
+            opacity: 1;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        select, button.action-btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--main-green);
+            color: var(--button-text);
+            font-size: 1rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        button.action-btn:hover {
+            background-color: var(--button-hover);
+        }
+
+        select {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* --- Left Sidebar (Vocabulary Reference) --- */
+        #reference-panel {
+            position: fixed;
+            left: -250px;
+            top: 65px;
+            width: 250px;
+            height: calc(100vh - 65px);
+            height: calc(100svh - 65px);
+            background-color: var(--panel-bg);
+            border-right: 2px solid var(--border);
+            transition: left 0.3s ease;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        #reference-panel.open {
+            left: 0;
+        }
+
+        .ref-toggle-btn {
+            position: fixed;
+            left: 0;
+            top: 85px;
+            background-color: var(--main-green);
+            color: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            z-index: 1001;
+            font-weight: bold;
+            transition: left 0.3s ease, background-color 0.3s;
+        }
+
+        .ref-toggle-btn.panel-open {
+            left: 250px; 
+            border-radius: 0 8px 8px 0; 
+            background-color: var(--main-grey);
+        }
+
+        .ref-table {
+            width: 100%;
+            font-size: 0.85rem;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .ref-table th, .ref-table td {
+            border: 1px solid var(--border);
+            padding: 5px;
+            text-align: left;
+        }
+        .ref-table th { color: var(--main-green); }
+
+        /* --- Footer & Profile Section --- */
+        footer {
+            height: 110px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background-color: var(--panel-bg);
+            border-top: 2px solid var(--border);
+        }
+
+        .profile-pic {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--main-green);
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .profile-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--main-green);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .social-links a:hover {
+            color: var(--main-green);
+        }
+
+        .social-links svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* ========================================== */
+        /* --- RESPONSIVENESS (SMARTPHONES ONLY) --- */
+        /* ========================================== */
+        @media screen and (max-width: 600px) {
+            body {
+                overflow-y: auto; /* Allows vertical tracking if display height is micro */
+                height: auto;
+                min-height: 100svh;
+            }
+
+            header {
+                padding: 10px 15px;
+                flex-direction: column;
+                height: auto;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .controls {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .controls button {
+                padding: 6px 10px;
+                font-size: 0.85rem;
+            }
+
+            main {
+                flex-direction: column; /* Stack modules cleanly on smartphones */
+                height: auto;
+                padding: 15px;
+                gap: 15px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .section h2 {
+                font-size: 1.3rem;
+                margin-bottom: 10px;
+            }
+
+            .display-box {
+                font-size: 2rem;
+            }
+
+            .countdown-overlay {
+                right: -45px;
+                width: 30px;
+                height: 30px;
+                font-size: 0.9rem;
+            }
+
+            .answer-box {
+                font-size: 1.4rem;
+                min-height: 40px;
+                margin-bottom: 10px;
+            }
+
+            select, button.action-btn {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+
+            #reference-panel {
+                top: 105px; /* Adjust down lower to clear stacked mobile header */
+                height: calc(100svh - 105px);
+            }
+
+            .ref-toggle-btn {
+                top: 120px;
+            }
+
+            footer {
+                height: auto;
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .profile-info {
+                align-items: center;
+            }
+        }
+
+    </style>
+</head>
+<body data-theme="dark">
+
+    <button class="ref-toggle-btn" onclick="toggleReference()" id="vocab-toggle-btn" data-i18n="refBtn">📓 Vocab</button>
+
+    <div id="reference-panel">
+        <h3 data-i18n="refTitle" style="color: var(--main-green);">Numbers Reference</h3>
+        <table class="ref-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Sino (일, 이)</th>
+                    <th>Native (하나, 둘)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>일 </td><td>하나 / 한</td></tr>
+                <tr><td>2</td><td>이 </td><td>둘 / 두 </td></tr>
+                <tr><td>3</td><td>삼 </td><td>셋 / 세 </td></tr>
+                <tr><td>4</td><td>사 </td><td>넷 / 네 </td></tr>
+                <tr><td>5</td><td>오 </td><td>다섯 </td></tr>
+                <tr><td>6</td><td>육 </td><td>여섯 </td></tr>
+                <tr><td>7</td><td>칠 </td><td>일곱 </td></tr>
+                <tr><td>8</td><td>팔 </td><td>여덟 </td></tr>
+                <tr><td>9</td><td>구 </td><td>아홉 </td></tr>
+                <tr><td>10</td><td>십 </td><td>열 </td></tr>
+                <tr><td>20</td><td>이십</td><td>스물</td></tr>
+                <tr><td>30</td><td>삼십</td><td>서른</td></tr>
+                <tr><td>40</td><td>사십</td><td>마흔</td></tr>
+                <tr><td>50</td><td>오십</td><td>쉰</td></tr>
+                <tr><td>60</td><td>육십</td><td>예순</td></tr>
+                <tr><td>70</td><td>칠십</td><td>일흔</td></tr>
+                <tr><td>80</td><td>팔십</td><td>여든</td></tr>
+                <tr><td>90</td><td>구십</td><td>아흔</td></tr>
+                <tr><td>100</td><td>백 </td><td>-</td></tr>
+                <tr><td>1,000</td><td>천 </td><td>-</td></tr>
+                <tr><td>10,000</td><td>만 </td><td>-</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <header>
+        <h3 data-i18n="headerTitle">Korean Time & Numbers</h3>
+        <div class="controls">
+            <button onclick="setLang('en')" id="lang-en" class="active-lang">🇺🇸 English</button>
+            <button onclick="setLang('uz')" id="lang-uz">🇺🇿 O'zbek</button>
+            <button onclick="toggleTheme()" id="theme-btn" style="margin-left: 10px;">☀️ Light Mode</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="section">
+            <h2 data-i18n="timeTitle">Learn Time (시간)</h2>
+            <div class="display-container">
+                <div class="display-box">
+                    <span id="time-icon">🕒</span>
+                    <span id="time-display">00:00</span>
+                </div>
+                <div class="countdown-overlay" id="time-countdown">0</div>
+            </div>
+            <div class="answer-box" id="time-answer">오전 영시 영분</div>
+            
+            <div class="action-row">
+                <select id="time-timer">
+                    <option value="0" data-i18n="timerOff">Timer: Off</option>
+                    <option value="3" data-i18n="timer3">3 Seconds</option>
+                    <option value="5" data-i18n="timer5">5 Seconds</option>
+                    <option value="10" data-i18n="timer10">10 Seconds</option>
+                </select>
+            </div>
+            <div class="action-row">
+                <button class="action-btn" onclick="generateTime()" data-i18n="genTime">Generate Time</button>
+                <button class="action-btn" onclick="showAnswer('time')" data-i18n="showAns">Show Answer</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 data-i18n="numTitle">Learn Numbers (숫자)</h2>
+            <div class="display-container">
+                <div class="display-box" id="num-display">0</div>
+                <div class="countdown-overlay" id="num-countdown">0</div>
+            </div>
+            <div class="answer-box" id="num-answer">영</div>
+            
+            <div class="action-row">
+                <select id="num-digits">
+                    <option value="1" data-i18n="digit1">1 Digit</option>
+                    <option value="2" data-i18n="digit2">2 Digits</option>
+                    <option value="3" data-i18n="digit3">3 Digits</option>
+                    <option value="4" data-i18n="digit4">4 Digits</option>
+                    <option value="5" data-i18n="digit5">5 Digits</option>
+                    <option value="6" data-i18n="digit6">6 Digits</option>
+                </select>
+                <select id="num-timer">
+                    <option value="0" data-i18n="timerOff">Timer: Off</option>
+                    <option value="3" data-i18n="timer3">3 Seconds</option>
+                    <option value="5" data-i18n="timer5">5 Seconds</option>
+                    <option value="10" data-i18n="timer10">10 Seconds</option>
+                </select>
+            </div>
+            <div class="action-row">
+                <button class="action-btn" onclick="generateNumber()" data-i18n="genNum">Generate Number</button>
+                <button class="action-btn" onclick="showAnswer('num')" data-i18n="showAns">Show Answer</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <img src="logo shi.jpg" alt="Profile Picture" class="profile-pic" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MCIgaGVpZ2h0PSI3MCI+PGNpcmNsZSBjeD0iMzUiIGN5PSIzNSIgcj0iMzUiIGZpbGw9IiM0MDkxNmMiLz48L3N2Zz4='">
+        <div class="profile-info">
+            <div class="profile-name">Feruz 씨</div>
+            <div class="social-links">
+                <a href="https://t.me/feruz_shi" target="_blank">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-1-.65-.35-1 .22-1.62.15-.15 2.71-2.48 2.76-2.7.01-.03.01-.14-.07-.2-.08-.07-.19-.04-.27-.02-.12.02-1.96 1.24-5.54 3.65-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.97-.74 3.79-1.65 6.32-2.74 7.59-3.27 3.61-1.5 4.36-1.76 4.85-1.77.11 0 .35.03.5.16.13.12.16.29.18.41z"/></svg>
+                    Telegram
+                </a>
+                <a href="http://www.youtube.com/@Feruz_shi" target="_blank">
+                    <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    YouTube
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Translations ---
+        const translations = {
+            en: {
+                headerTitle: "Korean Time & Numbers",
+                timeTitle: "Learn Time (시간)",
+                numTitle: "Learn Numbers (숫자)",
+                genTime: "Generate Time",
+                genNum: "Generate Number",
+                showAns: "Show Answer",
+                timerOff: "Timer: Off",
+                timer3: "3 Seconds",
+                timer5: "5 Seconds",
+                timer10: "10 Seconds",
+                digit1: "1 Digit", digit2: "2 Digits", digit3: "3 Digits",
+                digit4: "4 Digits", digit5: "5 Digits", digit6: "6 Digits",
+                refBtn: "📓 Vocab",
+                refTitle: "Numbers Reference"
+            },
+            uz: {
+                headerTitle: "Koreys Tilida Vaqt va Raqamlar",
+                timeTitle: "Vaqtni O'rganish (시간)",
+                numTitle: "Raqamlarni O'rganish (숫자)",
+                genTime: "Vaqt yaratish",
+                genNum: "Raqam yaratish",
+                showAns: "Javobni ko'rish",
+                timerOff: "Taymer: O'chiq",
+                timer3: "3 Soniya",
+                timer5: "5 Soniya",
+                timer10: "10 Soniya",
+                digit1: "1 Xonali", digit2: "2 Xonali", digit3: "3 Xonali",
+                digit4: "4 Xonali", digit5: "5 Xonali", digit6: "6 Xonali",
+                refBtn: "📓 Lug'at",
+                refTitle: "Raqamlar Ro'yxati"
+            }
+        };
+
+        let currentLang = 'en';
+        let timeInterval = null;
+        let numInterval = null;
+
+        // --- Korean Number Logic ---
+        const sinoNums = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+        const nativeHours = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"];
+
+        function getSinoKorean(num) {
+            if (num === 0) return "영";
+            let str = "";
+            let man = Math.floor(num / 10000);
+            let remainder = num % 10000;
+
+            function convertUnder10k(n) {
+                if (n === 0) return "";
+                let res = "";
+                let strN = n.toString();
+                let positions = ["", "십", "백", "천"];
+                let len = strN.length;
+                
+                for (let i = 0; i < len; i++) {
+                    let digit = parseInt(strN[i]);
+                    let pos = len - 1 - i;
+                    if (digit !== 0) {
+                        let char = sinoNums[digit];
+                        if (digit === 1 && pos > 0) char = ""; 
+                        res += char + positions[pos];
+                    }
+                }
+                return res;
+            }
+
+            if (man > 0) {
+                str += (man === 1 ? "만" : convertUnder10k(man) + "만") + " ";
+            }
+            str += convertUnder10k(remainder);
+            return str.trim();
+        }
+
+        // --- Core Application Logic ---
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById("theme-btn");
+            if (body.getAttribute("data-theme") === "dark") {
+                body.setAttribute("data-theme", "light");
+                btn.innerText = "🌙 Dark Mode";
+            } else {
+                body.setAttribute("data-theme", "dark");
+                btn.innerText = "☀️ Light Mode";
+            }
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.getElementById('lang-en').classList.remove('active-lang');
+            document.getElementById('lang-uz').classList.remove('active-lang');
+            document.getElementById(`lang-${lang}`).classList.add('active-lang');
+            
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            const panel = document.getElementById("reference-panel");
+            const toggleBtn = document.getElementById("vocab-toggle-btn");
+            if (panel.classList.contains("open")) {
+                toggleBtn.innerText = "❮";
+            }
+        }
+
+        function toggleReference() {
+            const panel = document.getElementById("reference-panel");
+            const toggleBtn = document.getElementById("vocab-toggle-btn");
+
+            panel.classList.toggle("open");
+            toggleBtn.classList.toggle("panel-open");
+
+            if (panel.classList.contains("open")) {
+                toggleBtn.innerText = "❮";
+            } else {
+                toggleBtn.innerText = translations[currentLang]["refBtn"];
+            }
+        }
+
+        function showAnswer(type) {
+            document.getElementById(`${type}-answer`).classList.add("visible");
+            document.getElementById(`${type}-countdown`).classList.remove("active");
+            if (type === 'time') clearInterval(timeInterval);
+            if (type === 'num') clearInterval(numInterval);
+        }
+
+        function runCountdown(type, seconds) {
+            const display = document.getElementById(`${type}-countdown`);
+            if (seconds <= 0) {
+                display.classList.remove("active");
+                return;
+            }
+            
+            display.innerText = seconds;
+            display.classList.add("active");
+
+            const intervalId = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(intervalId);
+                    showAnswer(type);
+                } else {
+                    display.innerText = seconds;
+                }
+            }, 1000);
+
+            if (type === 'time') timeInterval = intervalId;
+            if (type === 'num') numInterval = intervalId;
+        }
+
+        function generateTime() {
+            clearInterval(timeInterval);
+            document.getElementById("time-answer").classList.remove("visible");
+
+            let hour = Math.floor(Math.random() * 12) + 1;
+            let min = Math.floor(Math.random() * 60);
+            let isAm = Math.random() < 0.5;
+
+            document.getElementById("time-icon").innerText = isAm ? "☀️" : "🌙";
+            document.getElementById("time-display").innerText = 
+                `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+
+            let periodStr = isAm ? "오전" : "오후";
+            let hourStr = nativeHours[hour] + "시";
+            let minStr = min === 0 ? "정각" : getSinoKorean(min) + "분";
+            document.getElementById("time-answer").innerText = `${periodStr} ${hourStr} ${minStr}`;
+
+            let seconds = parseInt(document.getElementById("time-timer").value);
+            runCountdown('time', seconds);
+        }
+
+        function generateNumber() {
+            clearInterval(numInterval);
+            document.getElementById("num-answer").classList.remove("visible");
+
+            let digits = parseInt(document.getElementById("num-digits").value);
+            let min = Math.pow(10, digits - 1);
+            let max = Math.pow(10, digits) - 1;
+            if (digits === 1) min = 0; 
+            
+            let num = Math.floor(Math.random() * (max - min + 1)) + min;
+
+            document.getElementById("num-display").innerText = num.toLocaleString();
+            document.getElementById("num-answer").innerText = getSinoKorean(num);
+
+            let seconds = parseInt(document.getElementById("num-timer").value);
+            runCountdown('num', seconds);
+        }
+    </script>
+</body>
+</html>
